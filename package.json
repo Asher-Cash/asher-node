@@ -1,0 +1,44 @@
+{
+  "name": "asher-node",
+  "version": "0.1.0",
+  "description": "Official Node.js/TypeScript SDK for the Asher API — crypto-to-fiat payments for African businesses.",
+  "license": "MIT",
+  "author": "Asher",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean --sourcemap",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "asher",
+    "payments",
+    "crypto",
+    "stablecoin",
+    "fintech",
+    "sdk",
+    "api"
+  ],
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsup": "^8.2.4",
+    "typescript": "^5.5.4"
+  }
+}
