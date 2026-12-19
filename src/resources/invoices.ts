@@ -14,7 +14,7 @@ interface InvoiceListResponseBody {
   status: boolean;
   message: string;
   total: number;
-  invoices: Invoice[];
+  invoices: Invoice[] | null;
 }
 
 interface InvoiceResponseBody {
@@ -34,7 +34,7 @@ export class InvoicesResource {
       query: { page, limit, status: params.status },
     });
     return {
-      data: body.invoices,
+      data: body.invoices ?? [],
       total: body.total,
       hasMore: page * limit < body.total,
     };

@@ -68,6 +68,7 @@ export interface PaymentLinkCreateParams {
   /** Omit (or pass `null`) for a merchant-sets-amount-at-checkout link. */
   amount?: number | null;
   asset_id?: string;
+  /** Optional. Amounts are always in your account's currency (e.g. NGN); if sent, this must match it. */
   currency?: string;
   /** ISO datetime string. */
   expires_at?: string;
