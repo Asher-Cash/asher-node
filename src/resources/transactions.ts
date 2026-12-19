@@ -6,7 +6,7 @@ interface TransactionListResponseBody {
   status: boolean;
   message: string;
   total: number;
-  transactions: Transaction[];
+  transactions: Transaction[] | null;
 }
 
 export class TransactionsResource {
@@ -27,7 +27,7 @@ export class TransactionsResource {
       },
     });
     return {
-      data: body.transactions,
+      data: body.transactions ?? [],
       total: body.total,
       hasMore: page * limit < body.total,
     };

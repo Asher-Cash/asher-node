@@ -6,7 +6,7 @@ interface CustomerListResponseBody {
   status: boolean;
   message: string;
   total: number;
-  customers: Customer[];
+  customers: Customer[] | null;
 }
 
 interface CustomerResponseBody {
@@ -26,7 +26,7 @@ export class CustomersResource {
       query: { page, limit, search: params.search },
     });
     return {
-      data: body.customers,
+      data: body.customers ?? [],
       total: body.total,
       hasMore: page * limit < body.total,
     };

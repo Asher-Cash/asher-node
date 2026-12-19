@@ -33,8 +33,7 @@ const asher = new Asher({
 
 const link = await asher.paymentLinks.create({
   title: "Invoice #1042",
-  amount: 25,
-  currency: "USD",
+  amount: 25000, // in your account's currency, e.g. NGN
 });
 
 console.log(link.slug, link.total_collected);

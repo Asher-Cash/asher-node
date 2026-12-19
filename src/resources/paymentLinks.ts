@@ -13,7 +13,7 @@ interface PaymentLinkListResponseBody {
   status: boolean;
   message: string;
   total: number;
-  payment_links: PaymentLink[];
+  payment_links: PaymentLink[] | null;
 }
 
 interface PaymentLinkResponseBody {
@@ -33,7 +33,7 @@ export class PaymentLinksResource {
       query: { page, limit },
     });
     return {
-      data: body.payment_links,
+      data: body.payment_links ?? [],
       total: body.total,
       hasMore: page * limit < body.total,
     };
