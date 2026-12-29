@@ -59,6 +59,9 @@ export interface PaymentLink {
   source: "dashboard" | "api";
   total_collected: number;
   created_at: string;
+  /** The product shown at checkout. `null` means your account's default product. */
+  product_id: number | null;
+  product_name: string | null;
 }
 
 export interface PaymentLinkListParams extends ListParams {}
@@ -80,6 +83,8 @@ export interface PaymentLinkCreateParams {
   is_fixed_amount?: boolean;
   is_single_use?: boolean;
   is_recurring?: boolean;
+  /** Which of your products to show at checkout. Omit to use your default product. */
+  product_id?: number;
 }
 
 /* ------------------------------------------------------------------------ *
@@ -109,6 +114,9 @@ export interface Invoice {
   customer_email: string | null;
   business_name: string;
   created_at: string;
+  /** The product shown at checkout. `null` means your account's default product. */
+  product_id: number | null;
+  product_name: string | null;
 }
 
 export interface InvoiceListParams extends ListParams {
@@ -122,8 +130,16 @@ export interface InvoiceCreateParams {
   /** ISO date string. */
   due_date?: string;
   asset_id?: string;
+  /** Optional. Amounts are always in your account's currency (e.g. NGN); if sent, this must match it. */
+  currency?: string;
   customer_name: string;
   customer_email?: string;
+  /**
+   * Which of your products to show at checkout. Omit on create to use your
+   * default product, or on update to keep the current one; `0` on update
+   * goes back to the default.
+   */
+  product_id?: number;
 }
 
 /**
@@ -138,6 +154,22 @@ export type InvoiceUpdateParams = InvoiceCreateParams;
  * Transaction
  * ------------------------------------------------------------------------ */
 
+/** How a payment's fee and VAT were worked out. Amounts are in your account's currency. */
+export interface FeeBreakdown {
+  /** Who paid the fee: you or your customer. */
+  fee_bearer: string;
+  base_amount: number;
+  platform_fee: number;
+  /** VAT, charged on the platform fee only. */
+  vat_amount: number;
+  vat_percent: number;
+  /** What the customer paid on top of `base_amount`, VAT included, when they bore the fee. */
+  processing_fee: number;
+  total_charged: number;
+  /** What you receive after fees. */
+  merchant_settlement: number;
+}
+
 export interface Transaction {
   id: number;
   status: string;
@@ -149,7 +181,7 @@ export interface Transaction {
   amount_usd: number | null;
   fee_amount: number;
   customer_id: number | null;
-  /** Currently always `null` — server-side bug upstream. Don't rely on it. */
+  /** Amount in `local_currency`. `null` when no local value was recorded. */
   local_amount: number | null;
   fee_currency: string;
   asset_symbol: string | null;
@@ -160,6 +192,14 @@ export interface Transaction {
   sender_address: string | null;
   receiver_address: string | null;
   created_at: string;
+  /** What actually arrived, in the crypto asset. Can differ from `amount`. */
+  received_amount: number | null;
+  /** Naira per coin when converted: the quoted rate until sold, then the sale rate. `null` if kept in crypto. */
+  conversion_rate: number | null;
+  /** Naira value the payment was converted to; otherwise `null`. */
+  conversion_ngn: number | null;
+  /** Fee and VAT breakdown. `null` on older payments. */
+  fees: FeeBreakdown | null;
 }
 
 export interface TransactionListParams extends ListParams {
@@ -186,6 +226,8 @@ export interface Customer {
   phone: string | null;
   notes: string | null;
   total_spent: number;
+  /** Total in your account's currency. `null` when no payment has a local value. */
+  total_spent_local: number | null;
   transaction_count: number;
   last_transaction_at: string | null;
   created_at: string;
@@ -229,6 +271,12 @@ export interface AsherPaymentEventData {
   invoice_id: number | null;
   invoice_number: string | null;
   created_at: string;
+  /** What actually arrived, in the crypto asset. */
+  received_amount?: number | null;
+  /** How much more than `amount` arrived; `0` if none. */
+  surplus_amount?: number | null;
+  /** Fee and VAT breakdown, when available. */
+  fees?: FeeBreakdown | null;
 }
 
 /** `data` shape for `ping` events. */
@@ -247,5 +295,7 @@ export interface AsherEvent {
   id: string;
   type: AsherEventType;
   created: number;
+  /** `true` for real payments, `false` for test mode. */
+  livemode: boolean;
   data: AsherPaymentEventData | AsherPingEventData | Record<string, unknown>;
 }

@@ -91,6 +91,7 @@ export type {
   AsherPaymentEventData,
   AsherPingEventData,
   AsherEvent,
+  FeeBreakdown,
 } from "./types";
 
 export default Asher;
