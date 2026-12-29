@@ -66,6 +66,7 @@ Every resource hangs off the client instance: `asher.paymentLinks`,
 | `paymentLinks`   | `list(params?)`                                     | `GET /v1/payment-links`                  | `payment_links:read`   |
 | `paymentLinks`   | `listAutoPaging(params?)`                           | (paginates `list`)                       | `payment_links:read`   |
 | `paymentLinks`   | `create(params, options?)`                          | `POST /v1/payment-links`                 | `payment_links:write`  |
+| `paymentLinks`   | `update(id, params)`                                | `PUT /v1/payment-links/{id}`             | `payment_links:write`  |
 | `paymentLinks`   | `deactivate(id)`                                    | `PUT /v1/payment-links/{id}/deactivate`  | `payment_links:write`  |
 | `invoices`       | `list(params?)`                                     | `GET /v1/invoices`                       | `invoices:read`        |
 | `invoices`       | `listAutoPaging(params?)`                           | (paginates `list`)                       | `invoices:read`        |
@@ -78,11 +79,27 @@ Every resource hangs off the client instance: `asher.paymentLinks`,
 | `customers`      | `list(params?)`                                     | `GET /v1/customers`                      | `customers:read`       |
 | `customers`      | `listAutoPaging(params?)`                           | (paginates `list`)                       | `customers:read`       |
 | `customers`      | `create(params, options?)`                          | `POST /v1/customers`                     | `customers:write`      |
+| `customers`      | `update(id, params)`                                | `PUT /v1/customers/{id}`                 | `customers:write`      |
 | `Webhook`        | `Webhook.constructEvent(payload, sig, secret, tol?)`| (local, no HTTP call)                    | n/a                     |
 
 `list()` always resolves to `{ data: T[], total: number, hasMore: boolean }`.
 `total` is the grand total matching the query across all pages; `hasMore`
 tells you whether requesting the next page is likely to return more items.
+
+`paymentLinks.update()` and `customers.update()` replace the record: any field
+you leave out is cleared, so pass the current value of everything you want to
+keep. The one exception is a payment link's `product_id`, which stays as it is
+when you leave it out (`0` goes back to your default product). A link's amount,
+asset and currency can't be changed after it is created.
+
+```ts
+await asher.customers.update(customer.id, {
+  email: customer.email,
+  name: customer.name,
+  phone: "+2348012345678",
+  notes: customer.notes,
+});
+```
 
 Invoices in non-`DRAFT` status can't be edited — `update()` will surface the
 server's 400 as an `InvalidRequestError` (e.g. `"Only draft invoices can be

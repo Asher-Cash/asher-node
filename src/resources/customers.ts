@@ -1,6 +1,6 @@
 import { HttpClient } from "../http";
 import { autoPaginate } from "../pagination";
-import { Customer, CustomerCreateParams, CustomerListParams, ListResponse, RequestOptions } from "../types";
+import { Customer, CustomerCreateParams, CustomerListParams, CustomerUpdateParams, ListResponse, RequestOptions } from "../types";
 
 interface CustomerListResponseBody {
   status: boolean;
@@ -43,6 +43,18 @@ export class CustomersResource {
       body: params,
       idempotent: true,
       idempotencyKey: options.idempotencyKey,
+    });
+    return body.customer;
+  }
+
+  /**
+   * `PUT /v1/customers/{id}` — scope: `customers:write`.
+   *
+   * Replaces the whole record: anything you leave out is cleared.
+   */
+  async update(id: number, params: CustomerUpdateParams): Promise<Customer> {
+    const body = await this.http.request<CustomerResponseBody>("PUT", `/v1/customers/${id}`, {
+      body: params,
     });
     return body.customer;
   }
