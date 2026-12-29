@@ -19,7 +19,7 @@ Node.js >= 18 (for native `fetch` and `crypto.randomUUID`).
 ## Install
 
 ```sh
-npm install asher-node
+npm install github:Asher-Cash/asher-node
 ```
 
 ## Quickstart
