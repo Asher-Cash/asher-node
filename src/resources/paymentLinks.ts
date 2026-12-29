@@ -6,6 +6,7 @@ import {
   PaymentLink,
   PaymentLinkCreateParams,
   PaymentLinkListParams,
+  PaymentLinkUpdateParams,
   RequestOptions,
 } from "../types";
 
@@ -50,6 +51,19 @@ export class PaymentLinksResource {
       body: params,
       idempotent: true,
       idempotencyKey: options.idempotencyKey,
+    });
+    return body.payment_link;
+  }
+
+  /**
+   * `PUT /v1/payment-links/{id}` — scope: `payment_links:write`.
+   *
+   * Replaces the editable fields: anything you leave out is cleared, except
+   * `product_id`, which is kept. The amount, asset and currency can't be changed.
+   */
+  async update(id: number, params: PaymentLinkUpdateParams): Promise<PaymentLink> {
+    const body = await this.http.request<PaymentLinkResponseBody>("PUT", `/v1/payment-links/${id}`, {
+      body: params,
     });
     return body.payment_link;
   }

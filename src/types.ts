@@ -87,6 +87,24 @@ export interface PaymentLinkCreateParams {
   product_id?: number;
 }
 
+/**
+ * An update replaces the link's editable fields: anything you leave out is
+ * cleared, so pass the current value of every field you want to keep.
+ * `product_id` is the one exception.
+ */
+export interface PaymentLinkUpdateParams {
+  title: string;
+  /** ISO datetime string. Omit for a link that never expires. */
+  expires_at?: string;
+  min_amount?: number;
+  max_amount?: number;
+  description?: string;
+  /** Must be a full `http://` or `https://` URL. */
+  redirect_url?: string;
+  /** Omit to keep the current product; `0` goes back to your default product. */
+  product_id?: number;
+}
+
 /* ------------------------------------------------------------------------ *
  * Invoice
  * ------------------------------------------------------------------------ */
@@ -239,6 +257,17 @@ export interface CustomerListParams extends ListParams {
 }
 
 export interface CustomerCreateParams {
+  name?: string;
+  email: string;
+  phone?: string;
+  notes?: string;
+}
+
+/**
+ * An update replaces the whole record: anything you leave out is cleared, so
+ * pass the current value of every field you want to keep.
+ */
+export interface CustomerUpdateParams {
   name?: string;
   email: string;
   phone?: string;
